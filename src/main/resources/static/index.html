@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tic Tac Toe Web Service</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        #board { display: grid; grid-template-columns: repeat(3, 4rem); gap: 4px; }
+        #board div { height: 4rem; border: 1px solid #888; font-size: 2rem; text-align: center; line-height: 4rem; }
+        td, th { padding: .3rem .8rem; text-align: left; }
+    </style>
+</head>
+<body>
+<h1>Tic Tac Toe Web Service is running</h1>
+<p>Live view over WebSocket (STOMP): <strong id="connection">connecting...</strong></p>
+
+<h2>Lobby</h2>
+<table>
+    <thead><tr><th>Room</th><th>Status</th><th>Players</th><th></th></tr></thead>
+    <tbody id="rooms"></tbody>
+</table>
+
+<h2>Board <small id="game"></small></h2>
+<div id="board"></div>
+<p id="status">Choose a room to watch.</p>
+
+<script>
+    const LOBBY = "/topic/rooms";
+    const rooms = new Map();
+    const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    const byId = (id) => document.getElementById(id);
+    let isWatching = false;
+
+    function sendFrame(command, headers) {
+        const lines = Object.entries(headers).map(([key, value]) => `${key}:${value}`);
+        socket.send(`${command}\n${lines.join("\n")}\n\n\0`);
+    }
+
+    function showRooms() {
+        byId("rooms").replaceChildren(...[...rooms.values()]
+            .sort((a, b) => b.datecreated.localeCompare(a.datecreated))
+            .map((room) => {
+                const row = document.createElement("tr");
+                const players = room.players.map((player) => `${player.playerName} (${player.symbol})`).join(" vs ");
+                [room.roomcode, room.status, players].forEach((text) => row.insertCell().textContent = text);
+                const button = document.createElement("button");
+                button.textContent = "Watch";
+                button.onclick = () => watch(room);
+                row.insertCell().append(button);
+                return row;
+            }));
+    }
+
+    function showBoard(state) {
+        byId("board").replaceChildren(...state.board.map((symbol) => {
+            const cell = document.createElement("div");
+            cell.textContent = symbol;
+            return cell;
+        }));
+        byId("status").textContent = state.nextTurn ? `${state.status}, next turn: ${state.nextTurn}` : state.status;
+    }
+
+    async function watch(room) {
+        if (isWatching) {
+            sendFrame("UNSUBSCRIBE", { id: "board" });
+        }
+        isWatching = true;
+        byId("game").textContent = room.roomcode;
+        sendFrame("SUBSCRIBE", { id: "board", destination: `/topic/games/${room.gameid}` });
+        showBoard(await (await fetch(`/api/v1/games/${room.gameid}/board`)).json());
+    }
+
+    socket.onopen = () => sendFrame("CONNECT", { "accept-version": "1.2", host: location.host });
+    socket.onclose = () => byId("connection").textContent = "disconnected";
+    socket.onmessage = async ({ data }) => {
+        if (data.startsWith("CONNECTED")) {
+            byId("connection").textContent = "connected";
+            sendFrame("SUBSCRIBE", { id: "lobby", destination: LOBBY });
+            const page = await (await fetch("/api/v1/rooms")).json();
+            page.list.forEach((room) => rooms.set(room.roomcode, room));
+            showRooms();
+        } else if (data.startsWith("MESSAGE")) {
+            const body = JSON.parse(data.slice(data.indexOf("\n\n") + 2).replace(/\0\s*$/, ""));
+            if (data.includes(`destination:${LOBBY}\n`)) {
+                rooms.set(body.roomcode, body);
+                showRooms();
+            } else {
+                showBoard(body);
+            }
+        }
+    };
+</script>
+</body>
+</html>
