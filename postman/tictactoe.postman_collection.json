@@ -1,0 +1,3320 @@
+{
+  "info": {
+    "_postman_id": "5f0c1b9e-3b7a-4f1e-9a43-7d2b6c1e8a10",
+    "name": "Tic Tac Toe Web Service",
+    "description": "Every endpoint of the Tic Tac Toe web service plus error cases. Run the whole collection in order with the Collection Runner: '2. Save a move' and the room folders create fresh ids that later requests use.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health",
+      "item": [
+        {
+          "name": "GET health -> 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 {\"msg\":\"OK\"}', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('OK');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /actuator/health -> 200 UP",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{serverUrl}}/actuator/health",
+              "host": [
+                "{{serverUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 UP', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql('UP');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Save a move",
+      "item": [
+        {
+          "name": "Save X at 4 (new game) -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 4,\n  \"datesave\": \"2021-11-11 01:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('gameId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('playerXId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('playerOId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save O at 0 (datesave 01:00:10) -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 01:00:10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save X at 8 (earlier datesave 01:00:05, same player again) -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 8,\n  \"datesave\": \"2021-11-11 01:00:05\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Save a move - errors (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Record could not be saved.', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(pm.response.json().msg).to.eql('Record could not be saved.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Taken cell (O at 4) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 4,\n  \"datesave\": \"2021-11-11 01:00:20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Not X's turn -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 It is the other symbol\\'s turn.', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"It is the other symbol's turn.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same gameid and playerid -> 400",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sameId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{sameId}}\",\n  \"playerid\": \"{{sameId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "gameid already used by a player -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{playerXId}}\",\n  \"playerid\": \"{{$guid}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "playerid already used by a game -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{$guid}}\",\n  \"playerid\": \"{{gameId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Missing body -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Malformed JSON -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"gameid\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Missing field (no playerid) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Missing field (no location) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Missing field (no playerName) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "playerName empty -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "playerName only spaces -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"   \",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "playerName 21 characters -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"ABCDEFGHIJKLMNOPQRSTU\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "playerName with a comma -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player, 1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "playerName with a line break -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player\\n1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bad UUID (gameid) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"not-a-uuid\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Symbol Z -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"Z\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Location 9 -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 9,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Location not a number -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": \"abc\",\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bad date (2021-02-30) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-02-30 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bad date (wrong format) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"11/11/2021 1:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Save a move - wrong media type (415)",
+      "item": [
+        {
+          "name": "Content-Type text/plain -> 415",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{gameId}}\",\n  \"playerid\": \"{{playerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 2,\n  \"datesave\": \"2021-11-11 01:00:40\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('415 Unsupported media type', function () {",
+                  "    pm.response.to.have.status(415);",
+                  "    pm.expect(pm.response.json().msg).to.include('Unsupported media type');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Player games",
+      "item": [
+        {
+          "name": "All games of player X, no page or limit -> 200 (defaults 1 and 10)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerXId}}/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerXId}}",
+                "games"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 Records found.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.msg).to.eql('Records found.');",
+                  "});",
+                  "pm.test('Game listed once although player X made 2 moves', function () {",
+                  "    pm.expect(body.list).to.eql([{ gameid: pm.collectionVariables.get('gameId') }]);",
+                  "});",
+                  "pm.test('page and limit default to 1 and 10, total is never null', function () {",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.limit).to.eql(10);",
+                  "    pm.expect(body.total).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagination page=1&limit=1 -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerXId}}/games?page=1&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerXId}}",
+                "games"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 with page 1, limit 1, one entry', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.limit).to.eql(1);",
+                  "    pm.expect(body.list.length).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagination page past the end -> 200 empty list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerXId}}/games?page=2&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerXId}}",
+                "games"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 with empty list, total still 1', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.list).to.eql([]);",
+                  "    pm.expect(body.total).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagination page=0 -> 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerXId}}/games?page=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerXId}}",
+                "games"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagination limit=0 -> 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{playerXId}}/games?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{playerXId}}",
+                "games"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown playerid -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{unknownId}}/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{unknownId}}",
+                "games"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "playerid is a gameid -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/{{gameId}}/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "{{gameId}}",
+                "games"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "playerid is not a UUID -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/players/not-a-uuid/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "players",
+                "not-a-uuid",
+                "games"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Game moves",
+      "item": [
+        {
+          "name": "Moves of the game -> 200 sorted by datesave",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{gameId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{gameId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 Records found.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.msg).to.eql('Records found.');",
+                  "});",
+                  "pm.test('3 moves in ascending datesave order (4, 8, 0)', function () {",
+                  "    pm.expect(body.list.map(m => m.location)).to.eql([4, 8, 0]);",
+                  "    pm.expect(body.list.map(m => m.datesave)).to.eql(['2021-11-11 01:00:00', '2021-11-11 01:00:05', '2021-11-11 01:00:10']);",
+                  "});",
+                  "pm.test('Each move has all fields, location is a number', function () {",
+                  "    body.list.forEach(function (m) {",
+                  "        pm.expect(m).to.have.all.keys('gameid', 'playerid', 'playerName', 'symbol', 'location', 'datesave');",
+                  "        pm.expect(m.location).to.be.a('number');",
+                  "    });",
+                  "});",
+                  "pm.test('playerName is saved with each move', function () {",
+                  "    pm.expect(body.list.map(m => m.playerName)).to.eql(['Player 1', 'Player 1', 'Player 2']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moves page=2&limit=2 -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{gameId}}?page=2&limit=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{gameId}}"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 with page 2, limit 2 and total', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.page).to.eql(2);",
+                  "    pm.expect(body.limit).to.eql(2);",
+                  "    pm.expect(body.total).to.be.a('number');",
+                  "});",
+                  "pm.test('Third move only', function () { pm.expect(body.list.length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Board of the game -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{gameId}}/board",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{gameId}}",
+                "board"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 with 9 cells, O moves next', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.board).to.eql(['O', '', '', '', 'X', '', '', '', 'X']);",
+                  "    pm.expect(body.status).to.eql('IN_PROGRESS');",
+                  "    pm.expect(body.nextTurn).to.eql('O');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown gameid -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{unknownId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{unknownId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "gameid is a playerid -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{playerXId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{playerXId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "gameid is not a UUID -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/not-a-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "not-a-uuid"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. CORS",
+      "item": [
+        {
+          "name": "Preflight from http://localhost:8080 -> 200 with CORS headers",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:8080"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "Content-Type"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with Access-Control-Allow-Origin', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:8080');",
+                  "    pm.expect(pm.response.headers.get('Access-Control-Allow-Methods')).to.include('POST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Not-allowed origin -> 403 without CORS headers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://evil.example"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 and no Access-Control-Allow-Origin header', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(pm.response.headers.has('Access-Control-Allow-Origin')).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Rooms - X wins",
+      "item": [
+        {
+          "name": "Create a room -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('roomPlayerXId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('roomPlayerOId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const room = pm.response.json().room;",
+                  "pm.test('201 WAITING_FOR_PLAYER', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(room.status).to.eql('WAITING_FOR_PLAYER');",
+                  "});",
+                  "pm.collectionVariables.set('roomCode', room.roomcode);",
+                  "pm.collectionVariables.set('roomGameId', room.gameid);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move before the second player joins -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 The room is still waiting for a second player.', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"The room is still waiting for a second player.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join own room -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomCode}}/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomCode}}",
+                "join"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 The player is already in the room.', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"The player is already in the room.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join the room -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomCode}}/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomCode}}",
+                "join"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const room = pm.response.json().room;",
+                  "pm.test('200 IN_PROGRESS', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(room.status).to.eql('IN_PROGRESS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join a full room -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomCode}}/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomCode}}",
+                "join"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{$guid}}\",\n  \"playerName\": \"Player 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 The room is already full.', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"The room is already full.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move by a stranger -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{$guid}}\",\n  \"playerName\": \"Stranger\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 The player does not have this symbol in the room.', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"The player does not have this symbol in the room.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 0 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "O at 3 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 3,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 1 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "O at 4 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 4,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 2 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 2,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move after the win -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 5,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 The game is already finished.', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"The game is already finished.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Board -> X_WON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{roomGameId}}/board",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{roomGameId}}",
+                "board"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('X_WON', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.status).to.eql('X_WON');",
+                  "    pm.expect(body.winner).to.eql('X');",
+                  "    pm.expect(body.nextTurn).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get the room -> 200 X_WON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomCode}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const room = pm.response.json().room;",
+                  "pm.test('200 X_WON', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(room.status).to.eql('X_WON');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Rooms - draw",
+      "item": [
+        {
+          "name": "Create a room -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('roomPlayerXId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('roomPlayerOId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const room = pm.response.json().room;",
+                  "pm.test('201 WAITING_FOR_PLAYER', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(room.status).to.eql('WAITING_FOR_PLAYER');",
+                  "});",
+                  "pm.collectionVariables.set('roomCode', room.roomcode);",
+                  "pm.collectionVariables.set('roomGameId', room.gameid);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join the room -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{roomCode}}/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomCode}}",
+                "join"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const room = pm.response.json().room;",
+                  "pm.test('200 IN_PROGRESS', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(room.status).to.eql('IN_PROGRESS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 0 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 0,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "O at 1 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 1,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 2 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 2,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "O at 4 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 4,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 3 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 3,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "O at 5 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 5,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 7 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 7,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "O at 6 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerOId}}\",\n  \"playerName\": \"Player 2\",\n  \"symbol\": \"O\",\n  \"location\": 6,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "X at 8 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{roomGameId}}\",\n  \"playerid\": \"{{roomPlayerXId}}\",\n  \"playerName\": \"Player 1\",\n  \"symbol\": \"X\",\n  \"location\": 8,\n  \"datesave\": \"2021-11-11 02:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Record saved.', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record saved.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Board -> DRAW",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/games/{{roomGameId}}/board",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "games",
+                "{{roomGameId}}",
+                "board"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('DRAW', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.status).to.eql('DRAW');",
+                  "    pm.expect(body.winner).to.eql(null);",
+                  "    pm.expect(body.nextTurn).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10. Room list and room errors",
+      "item": [
+        {
+          "name": "Rooms, no page or limit -> 200 (defaults 1 and 10)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 with page 1, limit 10 and total', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.limit).to.eql(10);",
+                  "    pm.expect(body.total).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rooms page=1&limit=1 -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms?page=1&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('200 with page 1, limit 1 and total', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.limit).to.eql(1);",
+                  "    pm.expect(body.total).to.be.a('number');",
+                  "});",
+                  "pm.test('One room', function () { pm.expect(body.list.length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rooms limit=0 -> 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 limit must be greater than or equal to 1', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"limit must be greater than or equal to 1\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown room -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/00000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "00000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Not a room code -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/not-a-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "not-a-code"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Record not found.', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().msg).to.eql('Record not found.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create without playerName -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 playerName must not be blank', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"playerName must not be blank\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create with a bad playerid -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerid\": \"abc\",\n  \"playerName\": \"Player 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 playerid must be a UUID', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errors).to.include(\"playerid must be a UUID\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const isCorsAnswer = pm.request.method === 'OPTIONS' || pm.response.code === 403;",
+          "const isActuator = pm.request.url.getPath().startsWith('/actuator');",
+          "if (!isCorsAnswer && !isActuator) {",
+          "    pm.test('Response is JSON with a msg field', function () {",
+          "        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+          "        pm.expect(pm.response.json()).to.have.property('msg');",
+          "    });",
+          "    if (pm.response.code >= 400) {",
+          "        pm.test('Error body has an errors list', function () { pm.expect(pm.response.json().errors).to.be.an('array'); });",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "serverUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api/v1"
+    },
+    {
+      "key": "gameId",
+      "value": ""
+    },
+    {
+      "key": "playerXId",
+      "value": ""
+    },
+    {
+      "key": "playerOId",
+      "value": ""
+    },
+    {
+      "key": "sameId",
+      "value": ""
+    },
+    {
+      "key": "unknownId",
+      "value": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "key": "roomCode",
+      "value": ""
+    },
+    {
+      "key": "roomGameId",
+      "value": ""
+    },
+    {
+      "key": "roomPlayerXId",
+      "value": ""
+    },
+    {
+      "key": "roomPlayerOId",
+      "value": ""
+    }
+  ]
+}
