@@ -19,3 +19,14 @@ postman/flows/
 postman/globals/
 postman/mocks/
 postman/specs/
+
+# Secrets and local settings (never commit)
+.env
+.env.*
+*.pem
+*.key
+application-local.properties
+
+# Logs and local data
+*.log
+records/
