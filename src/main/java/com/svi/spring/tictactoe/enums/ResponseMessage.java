@@ -15,6 +15,7 @@ public enum ResponseMessage {
     SERVER_ERROR("The server ran into an unexpected exception."),
 
     UNREADABLE_BODY("The request body is missing or is not valid JSON."),
+    NOT_A_NUMBER("must be a whole number"),
     SAME_IDS("gameid and playerid must be different."),
     GAME_ID_IS_PLAYER("gameid is already used by a player."),
     PLAYER_ID_IS_GAME("playerid is already used by a game."),

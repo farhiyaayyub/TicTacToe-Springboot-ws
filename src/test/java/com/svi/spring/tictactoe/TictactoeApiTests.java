@@ -66,7 +66,9 @@ class TictactoeApiTests {
             mockMvc.perform(get(url).param("limit", "0"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errors[0]").value("limit must be greater than or equal to 1"));
-            mockMvc.perform(get(url).param("page", "abc")).andExpect(status().isBadRequest());
+            mockMvc.perform(get(url).param("page", "abc"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors[0]").value("page must be a whole number"));
         }
     }
 

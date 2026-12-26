@@ -84,7 +84,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (UUID.class.equals(exception.getRequiredType())) {
             return handleRecordNotFound();
         }
-        return build(status, ResponseMessage.INVALID_REQUEST.getMessage(), List.of());
+        return build(status, ResponseMessage.INVALID_REQUEST.getMessage(),
+                List.of(exception.getPropertyName() + " " + ResponseMessage.NOT_A_NUMBER.getMessage()));
     }
 
     /** Every other Spring MVC error (unknown URL, wrong method, wrong media type) keeps its status. */
