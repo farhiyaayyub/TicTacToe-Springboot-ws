@@ -30,18 +30,19 @@ $env:MAVEN_OPTS = "-Djavax.net.ssl.trustStoreType=Windows-ROOT"
 ```
 src/main/java/com/svi/spring/tictactoe/
 ├── TictactoeApplication
-├── controller    GameController, HealthController, PlayerController, RoomController, ApiPaths, PageDefaults
+├── controller    GameController, HealthController, PlayerController, RoomController
 ├── service       interfaces, impl = business logic
-├── repository    interfaces, impl = flat-file access, RecordLock
+├── repository    interfaces, impl = flat-file access
 ├── dto           request and response records (the only types the API shows)
 ├── mapper        entity <-> DTO
 ├── entity        Move, Room, RoomPlayer (stored data)
-├── game          GameEngine (turns, win, draw), RoomCodeUtils
-├── websocket     WebSocketConfig, events, RealtimePublisher (events -> STOMP), SubscribeOnlyInterceptor
-├── validation    @ValidDateTime, FieldRules, DateUtils
+├── game          GameEngine (turns, win, draw)
+├── websocket     events, RealtimePublisher (events -> STOMP)
+├── validation    @ValidDateTime, FieldRules
+├── util          DateUtils
 ├── exception     custom exceptions, GlobalExceptionHandler (@RestControllerAdvice)
 ├── enums         GameStatus, ResponseMessage, Symbol
-└── config        CorsConfig
+└── config        CorsConfig, WebSocketConfig
 ```
 
 Request flow: **controller → service → repository**. The controller validates and calls the service.
@@ -133,7 +134,7 @@ UTF-8 text, only ever appended to.
 | `records/rooms/<roomcode>.txt` | `gameid,playerid,playerName,symbol,datejoined` (one line per player) |
 
 A room code is the first 8 characters of its `gameid`. An id cannot be both a game and a player.
-`RecordLock` locks each file by id, so simultaneous requests cannot take the same cell.
+Saving a move and joining a room are `synchronized`, so simultaneous requests cannot take the same cell or seat.
 
 ## WebSocket (STOMP)
 
@@ -143,8 +144,6 @@ Connect to `ws://localhost:8081/ws` and subscribe:
 |-------|---------|
 | `/topic/rooms` | a room that was created, joined or finished |
 | `/topic/games/{gameid}` | the board after each move |
-
-Clients can only subscribe; messages they send are dropped.
 
 ## Postman
 
