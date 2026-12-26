@@ -13,19 +13,19 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(ApiPaths.PLAYERS)
+@RequestMapping("/api/v1/players")
 public class PlayerController {
+
     private final PlayerService playerService;
 
     public PlayerController(PlayerService playerService) {
         this.playerService = playerService;
     }
 
-    @GetMapping(ApiPaths.PLAYER_GAMES)
-    public PageResponse<GameIdResponse> getPlayerGames(
-            @PathVariable UUID playerid,
-            @RequestParam(defaultValue = PageDefaults.PAGE) @Min(PageDefaults.MIN_VALUE) int page,
-            @RequestParam(defaultValue = PageDefaults.LIMIT) @Min(PageDefaults.MIN_VALUE) int limit) {
+    @GetMapping("/{playerid}/games")
+    public PageResponse<GameIdResponse> getPlayerGames(@PathVariable UUID playerid,
+                                                       @RequestParam(defaultValue = "1") @Min(1) int page,
+                                                       @RequestParam(defaultValue = "10") @Min(1) int limit) {
         return playerService.getPlayerGames(playerid, page, limit);
     }
 }

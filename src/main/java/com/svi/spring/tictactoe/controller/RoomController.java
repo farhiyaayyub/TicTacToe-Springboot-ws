@@ -18,8 +18,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(ApiPaths.ROOMS)
+@RequestMapping("/api/v1/rooms")
 public class RoomController {
+
     private final RoomService roomService;
 
     public RoomController(RoomService roomService) {
@@ -32,21 +33,20 @@ public class RoomController {
         return roomService.createRoom(request);
     }
 
-    @PostMapping(ApiPaths.ROOM_JOIN)
-    public RoomResultResponse joinRoom(@PathVariable String roomcode,
-                                       @Valid @RequestBody RoomPlayerRequest request) {
-        return roomService.joinRoom(roomcode, request);
+    @GetMapping
+    public PageResponse<RoomResponse> getRooms(@RequestParam(defaultValue = "1") @Min(1) int page,
+                                               @RequestParam(defaultValue = "10") @Min(1) int limit) {
+        return roomService.getRooms(page, limit);
     }
 
-    @GetMapping(ApiPaths.ROOM_BY_CODE)
+    @GetMapping("/{roomcode:[0-9A-Fa-f]{8}}")
     public RoomResultResponse getRoom(@PathVariable String roomcode) {
         return roomService.getRoom(roomcode);
     }
 
-    @GetMapping
-    public PageResponse<RoomResponse> getRooms(
-            @RequestParam(defaultValue = PageDefaults.PAGE) @Min(PageDefaults.MIN_VALUE) int page,
-            @RequestParam(defaultValue = PageDefaults.LIMIT) @Min(PageDefaults.MIN_VALUE) int limit) {
-        return roomService.getRooms(page, limit);
+    @PostMapping("/{roomcode:[0-9A-Fa-f]{8}}/join")
+    public RoomResultResponse joinRoom(@PathVariable String roomcode,
+                                       @Valid @RequestBody RoomPlayerRequest request) {
+        return roomService.joinRoom(roomcode, request);
     }
 }

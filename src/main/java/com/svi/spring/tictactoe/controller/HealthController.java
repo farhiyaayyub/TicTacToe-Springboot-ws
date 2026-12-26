@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HealthController {
 
-    @GetMapping(ApiPaths.HEALTH)
+    @GetMapping("/api/v1/health")
     public MessageResponse health() {
         return new MessageResponse(ResponseMessage.OK.getMessage());
     }

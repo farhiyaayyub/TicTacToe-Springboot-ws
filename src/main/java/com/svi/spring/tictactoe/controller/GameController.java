@@ -19,28 +19,28 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(ApiPaths.GAMES)
+@RequestMapping("/api/v1/games")
 public class GameController {
+
     private final GameService gameService;
 
     public GameController(GameService gameService) {
         this.gameService = gameService;
     }
 
-    @PostMapping(ApiPaths.SAVE)
+    @PostMapping("/save")
     public MessageResponse saveMove(@Valid @RequestBody SaveMoveRequest request) {
         return gameService.saveMove(request);
     }
 
-    @GetMapping(ApiPaths.GAME_BY_ID)
-    public PageResponse<MoveResponse> getGameMoves(
-            @PathVariable UUID gameid,
-            @RequestParam(defaultValue = PageDefaults.PAGE) @Min(PageDefaults.MIN_VALUE) int page,
-            @RequestParam(defaultValue = PageDefaults.LIMIT) @Min(PageDefaults.MIN_VALUE) int limit) {
+    @GetMapping("/{gameid}")
+    public PageResponse<MoveResponse> getGameMoves(@PathVariable UUID gameid,
+                                                   @RequestParam(defaultValue = "1") @Min(1) int page,
+                                                   @RequestParam(defaultValue = "10") @Min(1) int limit) {
         return gameService.getGameMoves(gameid, page, limit);
     }
 
-    @GetMapping(ApiPaths.GAME_BOARD)
+    @GetMapping("/{gameid}/board")
     public BoardResponse getBoard(@PathVariable UUID gameid) {
         return gameService.getBoard(gameid);
     }
