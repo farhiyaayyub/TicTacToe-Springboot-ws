@@ -1,4 +1,4 @@
-package com.svi.spring.tictactoe.validation;
+package com.svi.spring.tictactoe.util;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

@@ -12,14 +12,12 @@ import com.svi.spring.tictactoe.enums.ResponseMessage;
 import com.svi.spring.tictactoe.exception.InvalidRecordException;
 import com.svi.spring.tictactoe.exception.RecordNotFoundException;
 import com.svi.spring.tictactoe.game.GameEngine;
-import com.svi.spring.tictactoe.game.RoomCodeUtils;
 import com.svi.spring.tictactoe.mapper.BoardMapper;
 import com.svi.spring.tictactoe.mapper.MoveMapper;
 import com.svi.spring.tictactoe.mapper.PageMapper;
 import com.svi.spring.tictactoe.mapper.RoomMapper;
 import com.svi.spring.tictactoe.repository.GameRepository;
 import com.svi.spring.tictactoe.repository.PlayerRepository;
-import com.svi.spring.tictactoe.repository.RecordLock;
 import com.svi.spring.tictactoe.repository.RoomRepository;
 import com.svi.spring.tictactoe.service.GameService;
 import com.svi.spring.tictactoe.websocket.BoardUpdatedEvent;
@@ -34,6 +32,7 @@ import java.util.UUID;
 
 @Service
 public class GameServiceImpl implements GameService {
+
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
     private final RoomRepository roomRepository;
@@ -42,13 +41,17 @@ public class GameServiceImpl implements GameService {
     private final BoardMapper boardMapper;
     private final RoomMapper roomMapper;
     private final PageMapper pageMapper;
-    private final RecordLock recordLock;
     private final ApplicationEventPublisher eventPublisher;
 
-    public GameServiceImpl(GameRepository gameRepository, PlayerRepository playerRepository,
-                           RoomRepository roomRepository, GameEngine gameEngine, MoveMapper moveMapper,
-                           BoardMapper boardMapper, RoomMapper roomMapper, PageMapper pageMapper,
-                           RecordLock recordLock, ApplicationEventPublisher eventPublisher) {
+    public GameServiceImpl(GameRepository gameRepository,
+                           PlayerRepository playerRepository,
+                           RoomRepository roomRepository,
+                           GameEngine gameEngine,
+                           MoveMapper moveMapper,
+                           BoardMapper boardMapper,
+                           RoomMapper roomMapper,
+                           PageMapper pageMapper,
+                           ApplicationEventPublisher eventPublisher) {
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.roomRepository = roomRepository;
@@ -57,28 +60,26 @@ public class GameServiceImpl implements GameService {
         this.boardMapper = boardMapper;
         this.roomMapper = roomMapper;
         this.pageMapper = pageMapper;
-        this.recordLock = recordLock;
         this.eventPublisher = eventPublisher;
     }
 
+    /** synchronized so that two moves cannot be checked and saved at the same time. */
     @Override
-    public MessageResponse saveMove(SaveMoveRequest request) {
+    public synchronized MessageResponse saveMove(SaveMoveRequest request) {
         Move move = moveMapper.toMove(request);
         String gameId = move.gameId();
         String playerId = move.playerId();
 
-        recordLock.runWithLocks(List.of(gameId, playerId, RoomCodeUtils.fromGameId(gameId)), () -> {
-            Optional<Room> room = roomRepository.findByGameId(gameId);
-            ensureIdsKeepTheirKind(gameId, playerId);
-            room.ifPresent(found -> ensurePlayerMayMove(found, move));
-            gameEngine.validateMove(gameRepository.findByGameId(gameId), move);
+        Optional<Room> room = roomRepository.findByGameId(gameId);
+        ensureIdsKeepTheirKind(gameId, playerId);
+        room.ifPresent(found -> ensurePlayerMayMove(found, move));
+        gameEngine.validateMove(gameRepository.findByGameId(gameId), move);
 
-            if (!playerRepository.findGameIds(playerId).contains(gameId)) {
-                playerRepository.addGameId(playerId, gameId);
-            }
-            gameRepository.save(move);
-            publishUpdates(gameId, room);
-        });
+        if (!playerRepository.findGameIds(playerId).contains(gameId)) {
+            playerRepository.addGameId(playerId, gameId);
+        }
+        gameRepository.save(move);
+        publishUpdates(gameId, room);
         return new MessageResponse(ResponseMessage.RECORD_SAVED.getMessage());
     }
 
@@ -105,10 +106,7 @@ public class GameServiceImpl implements GameService {
         return toBoard(id, moves, isWaiting ? GameStatus.WAITING_FOR_PLAYER : gameEngine.statusOf(moves));
     }
 
-    /**
-     * Game files and player files live in the same folder and are named after their id, so an id
-     * that already names one kind of file must never be written as the other kind.
-     */
+    /** Game and player files share one folder, so an id must never be used as both kinds. */
     private void ensureIdsKeepTheirKind(String gameId, String playerId) {
         if (gameId.equals(playerId)) {
             throw new InvalidRecordException(ResponseMessage.SAME_IDS);
@@ -135,8 +133,8 @@ public class GameServiceImpl implements GameService {
         GameStatus status = gameEngine.statusOf(moves);
         eventPublisher.publishEvent(new BoardUpdatedEvent(toBoard(gameId, moves, status)));
         if (status != GameStatus.IN_PROGRESS) {
-            room.map(found -> new RoomUpdatedEvent(roomMapper.toRoomResponse(found, status)))
-                    .ifPresent(eventPublisher::publishEvent);
+            room.ifPresent(found -> eventPublisher.publishEvent(
+                    new RoomUpdatedEvent(roomMapper.toRoomResponse(found, status))));
         }
     }
 

@@ -3,10 +3,8 @@ package com.svi.spring.tictactoe.repository.impl;
 import com.svi.spring.tictactoe.entity.Room;
 import com.svi.spring.tictactoe.entity.RoomPlayer;
 import com.svi.spring.tictactoe.enums.Symbol;
-import com.svi.spring.tictactoe.game.RoomCodeUtils;
-import com.svi.spring.tictactoe.repository.RecordLock;
 import com.svi.spring.tictactoe.repository.RoomRepository;
-import com.svi.spring.tictactoe.validation.DateUtils;
+import com.svi.spring.tictactoe.util.DateUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -18,8 +16,8 @@ import java.util.Optional;
 @Repository
 public class FileRoomRepository extends AbstractFileRepository implements RoomRepository {
 
-    public FileRoomRepository(@Value("${tictactoe.rooms.path}") Path roomsPath, RecordLock recordLock) {
-        super(roomsPath, recordLock);
+    public FileRoomRepository(@Value("${tictactoe.rooms.path}") Path roomsPath) {
+        super(roomsPath);
     }
 
     @Override
@@ -36,7 +34,7 @@ public class FileRoomRepository extends AbstractFileRepository implements RoomRe
 
     @Override
     public Optional<Room> findByGameId(String gameId) {
-        return findByRoomCode(RoomCodeUtils.fromGameId(gameId))
+        return findByRoomCode(Room.codeOf(gameId))
                 .filter(room -> room.gameId().equals(gameId));
     }
 

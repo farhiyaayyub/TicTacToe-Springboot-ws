@@ -4,7 +4,7 @@ import com.svi.spring.tictactoe.dto.request.SaveMoveRequest;
 import com.svi.spring.tictactoe.dto.response.MoveResponse;
 import com.svi.spring.tictactoe.entity.Move;
 import com.svi.spring.tictactoe.enums.Symbol;
-import com.svi.spring.tictactoe.validation.DateUtils;
+import com.svi.spring.tictactoe.util.DateUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Locale;

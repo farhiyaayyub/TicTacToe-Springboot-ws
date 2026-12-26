@@ -7,7 +7,7 @@ import com.svi.spring.tictactoe.entity.Room;
 import com.svi.spring.tictactoe.entity.RoomPlayer;
 import com.svi.spring.tictactoe.enums.GameStatus;
 import com.svi.spring.tictactoe.enums.Symbol;
-import com.svi.spring.tictactoe.validation.DateUtils;
+import com.svi.spring.tictactoe.util.DateUtils;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
