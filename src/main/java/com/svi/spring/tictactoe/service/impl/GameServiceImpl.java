@@ -63,7 +63,6 @@ public class GameServiceImpl implements GameService {
         this.eventPublisher = eventPublisher;
     }
 
-    /** synchronized so that two moves cannot be checked and saved at the same time. */
     @Override
     public synchronized MessageResponse saveMove(SaveMoveRequest request) {
         Move move = moveMapper.toMove(request);
@@ -106,7 +105,6 @@ public class GameServiceImpl implements GameService {
         return toBoard(id, moves, isWaiting ? GameStatus.WAITING_FOR_PLAYER : gameEngine.statusOf(moves));
     }
 
-    /** Game and player files share one folder, so an id must never be used as both kinds. */
     private void ensureIdsKeepTheirKind(String gameId, String playerId) {
         if (gameId.equals(playerId)) {
             throw new InvalidRecordException(ResponseMessage.SAME_IDS);

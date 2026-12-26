@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-/** {@code <roomcode>.txt}: gameid,playerid,playerName,symbol,datejoined (one line per player) */
 @Repository
 public class FileRoomRepository extends AbstractFileRepository implements RoomRepository {
 

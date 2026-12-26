@@ -10,7 +10,6 @@ import org.springframework.stereotype.Repository;
 import java.nio.file.Path;
 import java.util.List;
 
-/** {@code <gameid>.txt}: gameid,playerid,playerName,symbol,location,datesave */
 @Repository
 public class FileGameRepository extends AbstractFileRepository implements GameRepository {
 

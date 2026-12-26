@@ -10,7 +10,6 @@ import java.util.function.Function;
 @Component
 public class PageMapper {
 
-    /** Only the items of the requested page are converted. A page past the end gives an empty list. */
     public <S, T> PageResponse<T> toPageResponse(List<S> items, int page, int limit, Function<S, T> converter) {
         List<T> list = items.stream()
                 .skip((page - 1L) * limit)

@@ -62,7 +62,6 @@ public class RoomServiceImpl implements RoomService {
         return publishRoom(roomCode, ResponseMessage.ROOM_CREATED);
     }
 
-    /** synchronized so that two players cannot join the same free seat at the same time. */
     @Override
     public synchronized RoomResultResponse joinRoom(String roomCode, RoomPlayerRequest request) {
         String code = normalize(roomCode);

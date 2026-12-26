@@ -13,6 +13,5 @@ public interface RoomRepository {
 
     List<Room> findAll();
 
-    /** Adds the player to the room. The first player of a room creates it. */
     void addPlayer(String roomCode, String gameId, RoomPlayer player);
 }

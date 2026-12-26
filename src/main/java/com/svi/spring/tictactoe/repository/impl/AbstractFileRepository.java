@@ -10,7 +10,6 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** File access shared by the repositories: one text file per id, one record per line. */
 abstract class AbstractFileRepository {
 
     protected static final String DELIMITER = ",";
@@ -58,7 +57,6 @@ abstract class AbstractFileRepository {
         }
     }
 
-    /** Game and player files share one folder. A player file holds only a gameid per line. */
     protected boolean isPlayerFile(List<String> lines) {
         return !lines.isEmpty() && lines.getFirst().matches(FieldRules.UUID_REGEX);
     }

@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** The rules of Tic Tac Toe. Moves are always given in the order they were played. */
 @Component
 public class GameEngine {
     public static final int CELL_COUNT = 9;
@@ -45,7 +44,6 @@ public class GameEngine {
         return moves.size() >= CELL_COUNT ? GameStatus.DRAW : GameStatus.IN_PROGRESS;
     }
 
-    /** X always goes first, then the symbols alternate. */
     public Symbol nextTurn(List<Move> moves) {
         return moves.size() % 2 == 0 ? Symbol.X : Symbol.O;
     }
@@ -58,7 +56,6 @@ public class GameEngine {
         return WIN_LINES.stream().anyMatch(cells::containsAll);
     }
 
-    /** One symbol belongs to one player for the whole game. */
     private boolean isSymbolMismatch(Move played, Move move) {
         boolean sameSymbol = played.symbol() == move.symbol();
         boolean samePlayer = played.playerId().equals(move.playerId());

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Repository;
 import java.nio.file.Path;
 import java.util.List;
 
-/** {@code <playerid>.txt}: one gameid per line */
 @Repository
 public class FilePlayerRepository extends AbstractFileRepository implements PlayerRepository {
 

@@ -19,7 +19,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.List;
 import java.util.UUID;
 
-/** Turns every error into the same body: {"msg": ..., "errors": [...]}. */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -77,7 +76,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(status, ResponseMessage.INVALID_REQUEST.getMessage(), errors);
     }
 
-    /** An id that is not a UUID cannot name a record, so it is "not found" rather than "bad request". */
     @Override
     protected ResponseEntity<Object> handleTypeMismatch(
             TypeMismatchException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -88,7 +86,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 List.of(exception.getPropertyName() + " " + ResponseMessage.NOT_A_NUMBER.getMessage()));
     }
 
-    /** Every other Spring MVC error (unknown URL, wrong method, wrong media type) keeps its status. */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception exception, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {

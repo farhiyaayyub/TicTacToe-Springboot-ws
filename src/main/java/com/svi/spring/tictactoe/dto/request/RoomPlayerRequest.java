@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** The player who creates or joins a room. */
 public record RoomPlayerRequest(
         @NotNull @Pattern(regexp = FieldRules.UUID_REGEX, message = "must be a UUID")
         String playerid,
