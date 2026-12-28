@@ -57,6 +57,8 @@ Settings are in `src/main/resources/application.properties`. An environment vari
 |----------|----------------------|---------|
 | `server.port` | `SERVER_PORT` | `8081` |
 | `tictactoe.records.path` | `TICTACTOE_RECORDS_PATH` | `${user.home}/tictactoe-webservice/records` |
+| `tictactoe.games.path` | `TICTACTOE_GAMES_PATH` | `${tictactoe.records.path}/games` |
+| `tictactoe.players.path` | `TICTACTOE_PLAYERS_PATH` | `${tictactoe.records.path}/players` |
 | `tictactoe.rooms.path` | `TICTACTOE_ROOMS_PATH` | `${tictactoe.records.path}/rooms` |
 | `tictactoe.cors.allowed-origins` | `TICTACTOE_CORS_ALLOWED_ORIGINS` | `http://localhost:8080,http://127.0.0.1:5500` |
 
@@ -127,10 +129,13 @@ Requests from an origin that is not allowed get Spring's own 403 answer, which h
 
 UTF-8 text, only ever appended to.
 
+One subfolder per record kind, so the folder alone tells a game file apart
+from a player file or a room file — no need to open a file to know what it is.
+
 | File | Line |
 |------|------|
-| `records/<gameid>.txt` | `gameid,playerid,playerName,symbol,location,datesave` |
-| `records/<playerid>.txt` | `gameid` |
+| `records/games/<gameid>.txt` | `gameid,playerid,playerName,symbol,location,datesave` |
+| `records/players/<playerid>.txt` | `gameid` |
 | `records/rooms/<roomcode>.txt` | `gameid,playerid,playerName,symbol,datejoined` (one line per player) |
 
 A room code is the first 8 characters of its `gameid`. An id cannot be both a game and a player.

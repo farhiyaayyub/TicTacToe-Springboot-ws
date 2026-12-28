@@ -1,7 +1,5 @@
 package com.svi.spring.tictactoe.repository.impl;
 
-import com.svi.spring.tictactoe.validation.FieldRules;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -55,10 +53,6 @@ abstract class AbstractFileRepository {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    protected boolean isPlayerFile(List<String> lines) {
-        return !lines.isEmpty() && lines.getFirst().matches(FieldRules.UUID_REGEX);
     }
 
     private Path fileOf(String id) {

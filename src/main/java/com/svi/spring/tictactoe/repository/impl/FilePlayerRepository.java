@@ -10,19 +10,18 @@ import java.util.List;
 @Repository
 public class FilePlayerRepository extends AbstractFileRepository implements PlayerRepository {
 
-    public FilePlayerRepository(@Value("${tictactoe.records.path}") Path recordsPath) {
-        super(recordsPath);
+    public FilePlayerRepository(@Value("${tictactoe.players.path}") Path playersPath) {
+        super(playersPath);
     }
 
     @Override
     public List<String> findGameIds(String playerId) {
-        List<String> lines = readLines(playerId);
-        return isPlayerFile(lines) ? lines.stream().distinct().toList() : List.of();
+        return readLines(playerId).stream().distinct().toList();
     }
 
     @Override
     public boolean exists(String playerId) {
-        return isPlayerFile(readLines(playerId));
+        return !readLines(playerId).isEmpty();
     }
 
     @Override
