@@ -29,10 +29,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class GameServiceImpl implements GameService {
 
+    private static final Logger log = LoggerFactory.getLogger(GameServiceImpl.class);
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
     private final RoomRepository roomRepository;
@@ -78,6 +81,7 @@ public class GameServiceImpl implements GameService {
             playerRepository.addGameId(playerId, gameId);
         }
         gameRepository.save(move);
+        log.info("Move saved gameid={} location={}", gameId, move.location());
         publishUpdates(gameId, room);
         return new MessageResponse(ResponseMessage.RECORD_SAVED.getMessage());
     }
