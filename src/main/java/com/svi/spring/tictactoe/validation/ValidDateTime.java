@@ -14,8 +14,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidDateTime {
-    String message() default "must be a real date in the format yyyy-MM-dd HH:mm:ss";
-
+    String message() default FieldRules.DATE_TIME_MESSAGE;
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};

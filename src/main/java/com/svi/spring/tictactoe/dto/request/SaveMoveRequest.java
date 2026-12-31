@@ -10,18 +10,18 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record SaveMoveRequest(
-        @NotNull @Pattern(regexp = FieldRules.UUID_REGEX, message = "must be a UUID")
+        @NotNull @Pattern(regexp = FieldRules.UUID_REGEX, message = FieldRules.UUID_MESSAGE)
         String gameid,
 
-        @NotNull @Pattern(regexp = FieldRules.UUID_REGEX, message = "must be a UUID")
+        @NotNull @Pattern(regexp = FieldRules.UUID_REGEX, message = FieldRules.UUID_MESSAGE)
         String playerid,
 
         @NotBlank
         @Size(max = FieldRules.PLAYER_NAME_MAX_LENGTH)
-        @Pattern(regexp = FieldRules.PLAYER_NAME_REGEX, message = "must not contain a comma or line break")
+        @Pattern(regexp = FieldRules.PLAYER_NAME_REGEX, message = FieldRules.PLAYER_NAME_MESSAGE)
         String playerName,
 
-        @NotNull @Pattern(regexp = FieldRules.SYMBOL_REGEX, message = "must be X or O")
+        @NotNull @Pattern(regexp = FieldRules.SYMBOL_REGEX, message = FieldRules.SYMBOL_MESSAGE)
         String symbol,
 
         @NotNull @Min(FieldRules.MIN_LOCATION) @Max(FieldRules.MAX_LOCATION)
